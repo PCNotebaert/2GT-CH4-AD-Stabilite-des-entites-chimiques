@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP C4.1b — Stabilité des entités chimiques</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bleu:#1F4E79;--bleu2:#2E75B6;--bleu3:#D6E4F0;
+  --rouge:#C00000;--vert:#1E6B2E;--orange:#E67E22;--violet:#7D3C98;
+  --turquoise:#148F77;--gris:#F4F4F4;--gris2:#DDDDDD;--noir:#1A1A1A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#ECEFF4;color:var(--noir);font-size:15px;}
+.eleve-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:white;border-bottom:2px solid var(--gris2);padding:10px 20px;}
+.eleve-header h2{font-size:14px;font-weight:700;color:var(--bleu);margin-right:6px;white-space:nowrap;}
+.field{display:flex;align-items:center;gap:5px;font-size:13px;}
+.field label{color:#555;white-space:nowrap;}
+.field input{border:1px solid var(--gris2);border-radius:4px;padding:3px 7px;font-size:13px;width:130px;}
+.field input.short{width:60px;}
+header{background:var(--bleu);color:white;padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.header-badge{background:var(--rouge);color:white;font-weight:700;font-size:14px;padding:6px 12px;border-radius:6px;white-space:nowrap;}
+.header-titles h1{font-size:17px;font-weight:700;line-height:1.2;}
+.header-titles p{font-size:12px;opacity:0.75;margin-top:2px;}
+.print-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 20px 4px;}
+.btn-print{background:var(--bleu);color:white;border:none;border-radius:7px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-print:hover{opacity:.88;}
+.toolbox{margin:0 20px 14px;background:white;border:2px solid var(--bleu2);border-radius:10px;overflow:hidden;}
+.toolbox-header{background:var(--bleu2);color:white;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;}
+.toolbox-header:hover{background:var(--bleu);}
+.toolbox-body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+.toolbox-body.collapsed{display:none;}
+.def-card{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:6px;padding:10px 12px;}
+.def-card h4{color:var(--bleu);font-size:13px;margin-bottom:6px;}
+.def-card p{font-size:13px;line-height:1.7;}
+.def-card .formula{background:white;border:1px solid var(--gris2);border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;text-align:center;}
+.tabs-wrapper{margin:0 20px 20px;}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+.tab-btn{background:white;border:2px solid var(--gris2);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:#666;white-space:nowrap;transition:all .2s;}
+.tab-btn:hover{background:var(--bleu3);color:var(--bleu);}
+.tab-btn.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+.tab-content{background:white;border:2px solid var(--gris2);border-radius:0 8px 8px 8px;padding:20px;display:none;}
+.tab-content.active{display:block;}
+.situation-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;}
+.situation-num{background:var(--rouge);color:white;font-weight:700;font-size:20px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.situation-header h2{font-size:17px;color:var(--bleu);margin-bottom:4px;}
+.situation-header p{font-size:13px;color:#555;line-height:1.5;}
+.canvas-zone{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+canvas{border:2px solid var(--gris2);border-radius:8px;background:#F8FBFF;display:block;}
+.controls{display:flex;flex-direction:column;gap:8px;min-width:200px;}
+.ctrl-section{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.toggle-group{display:flex;flex-direction:column;gap:5px;}
+.toggle-btn{border:2px solid;border-radius:6px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;background:white;display:flex;align-items:center;gap:5px;width:100%;}
+.toggle-btn:hover{opacity:.85;}
+.info-box{background:var(--bleu3);border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:4px;line-height:1.6;}
+.info-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+.piege-box{background:#FFF8E1;border:2px solid #F0C040;border-radius:8px;padding:8px 12px;font-size:12px;margin-top:6px;line-height:1.5;}
+.piege-box strong{color:#8B6000;}
+.result-box{background:#F0F4FF;border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:6px;line-height:1.9;}
+.result-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+.result-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dde;padding:2px 0;}
+.result-row:last-child{border-bottom:none;}
+.result-label{color:#444;}
+.result-val{font-weight:700;color:var(--bleu);}
+.result-val.accent{color:var(--rouge);}
+.questions{margin-top:16px;border-top:2px solid var(--bleu3);padding-top:14px;}
+.q-title{font-size:12px;font-weight:700;color:var(--bleu);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.question{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:0 6px 6px 0;padding:9px 12px;margin-bottom:8px;}
+.code{display:inline-block;color:white;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;margin-right:5px;}
+.code-app{background:#1F4E79;}.code-rea{background:#1E6B2E;}.code-val{background:#7D3C98;}
+.question p{font-size:13px;line-height:1.6;margin-bottom:6px;}
+textarea{width:100%;border:1.5px solid var(--gris2);border-radius:4px;padding:6px 8px;font-size:13px;font-family:inherit;resize:vertical;min-height:52px;background:#FAFAFA;}
+textarea:focus{outline:none;border-color:var(--bleu2);}
+.nav-bottom{display:flex;justify-content:flex-end;margin-top:14px;gap:8px;}
+.btn-nav{background:var(--bleu);color:white;border:none;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+.btn-nav:hover{background:var(--bleu2);}
+.lewis-select{width:100%;padding:7px 8px;border:2px solid var(--bleu2);border-radius:6px;font-size:13px;font-weight:600;color:var(--bleu);cursor:pointer;background:white;margin-bottom:8px;}
+.lewis-btns{display:flex;flex-direction:column;gap:6px;}
+.lewis-btn{border:2px solid var(--bleu2);color:var(--bleu);background:white;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;}
+.lewis-btn.active{background:var(--bleu);color:white;}
+@media print{
+  @page{margin:0.7cm;}
+  body{background:white;font-size:10pt;}
+  .btn,.btn-print,.print-bar,.tab-btn,.btn-nav,.controls,.toolbox{display:none!important;}
+  .tabs{display:none!important;}
+  canvas,.canvas-zone{display:none!important;}
+  .tab-content{display:block!important;border:1px solid #ccc;page-break-inside:unset;margin-bottom:10pt;padding:8px;}
+  .situation-header{margin-bottom:6px;}
+  .question{page-break-inside:avoid;padding:5px 8px;margin-bottom:5px;}
+  textarea{border:1px solid #bbb;min-height:28pt;background:white;}
+  .data-box,.piege-box,.info-box,.result-box{display:none!important;}
+  .header-badge{background:#C00000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .eleve-header{margin:0 0 6px 0;padding:8px 12px;}
+  header{padding:8px 14px;}
+  .tabs-wrapper{margin:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ BANDEAU ÉLÈVE ═══ -->
+<div class="eleve-header">
+  <h2>TP C4.1b — Stabilité des entités chimiques &nbsp;|&nbsp; 2<sup>nde</sup></h2>
+  <div class="field"><label>Nom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Prénom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Classe :</label><input type="text" placeholder="2nde …" class="short"></div>
+  <div class="field"><label>Date :</label><input type="text" placeholder="…/…/……" class="short"></div>
+  <div class="field"><label>Groupe :</label><input type="text" placeholder="……" class="short"></div>
+  <div class="field"><label>Note :</label><input type="text" placeholder="… / 20" class="short"></div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="header-badge">TP C4.1b</div>
+  <div class="header-titles">
+    <h1>⚗️ Stabilité des entités chimiques</h1>
+    <p>C4 : Constitution de la matière — 2nde</p>
+  </div>
+</header>
+
+<!-- ═══ BARRE ACTIONS ═══ -->
+<div class="print-bar">
+  <button class="btn-print" onclick="window.print()">🖨️ Imprimer / Exporter PDF</button>
+  <button class="btn-print" style="background:var(--vert)" onclick="sauvegarder()">💾 Sauvegarder</button>
+  <button class="btn-print" style="background:var(--orange)" onclick="charger()">📂 Charger</button>
+  <span id="save-status" style="font-size:12px;color:#555;align-self:center;"></span>
+</div>
+
+<!-- ═══ BOÎTE À OUTILS ═══ -->
+<div class="toolbox">
+  <div class="toolbox-header" onclick="toggleToolbox()">🧰 Boîte à outils — Notions essentielles <span id="toolbox-arrow">▼</span></div>
+  <div class="toolbox-body" id="toolbox-body">
+    <div class="def-card">
+      <h4>📌 Règle du duet / octet</h4>
+      <p>Les atomes cherchent à avoir la config d'un gaz noble :<br>
+         — 2 électrons en couche 1 (duet) pour H, He, Li<br>
+         — 8 électrons en couche externe (octet) pour les autres</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Ions monoatomiques</h4>
+      <p>Un atome gagne ou perd des électrons pour atteindre la config du gaz noble voisin.</p>
+      <div class="formula">Na → Na⁺ + 1e⁻ &nbsp;|&nbsp; Cl + 1e⁻ → Cl⁻</div>
+    </div>
+    <div class="def-card">
+      <h4>📌 Électroneutralité</h4>
+      <p>Dans un composé ionique, la <strong>somme des charges</strong> est nulle :</p>
+      <div class="formula">Na⁺ + Cl⁻ → NaCl (charges : +1 et −1)</div>
+    </div>
+    <div class="def-card">
+      <h4>📌 Stabilité de la couche externe</h4>
+      <p>Les atomes cherchent à être stables en ayant leur couche externe <strong>complète</strong> :</p>
+      <div class="formula">n=1 → 2 électrons (duet)<br>n=2 ou n=3 → 8 électrons (octet)</div>
+      <p style="margin-top:6px">C'est pourquoi ils gagnent, perdent ou partagent des électrons.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Schéma de Lewis</h4>
+      <p><strong>Doublets liants</strong> : partagés entre deux atomes (traits).<br>
+         <strong>Doublets non-liants</strong> : sur un seul atome (paires de points).<br>
+         Chaque atome respecte duet/octet.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONGLETS ═══ -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active"  onclick="showTab(0)">4 — Électroneutralité</button>
+    <button class="tab-btn"         onclick="showTab(1)">5 — Lewis des atomes</button>
+    <button class="tab-btn"         onclick="showTab(2)">6 — Lewis des molécules</button>
+    <button class="tab-btn"         onclick="showTab(3)">7 — Bilan</button>
+  </div>
+
+  <!-- ══ ONGLET 4 — Électroneutralité ══ -->
+  <div class="tab-content active" id="tab-0">
+    <div class="situation-header">
+      <div class="situation-num">4</div>
+      <div>
+        <h2>Électroneutralité et composés ioniques</h2>
+        <p>Choisis un cation et un anion. Le composé ionique se forme automatiquement pour que la <strong>somme des charges soit nulle</strong>.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c3" width="620" height="280"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Cation (ion +)</div>
+        <select id="sel-cation" onchange="updateCompound()" style="width:100%;padding:7px;border:2px solid var(--bleu2);border-radius:6px;font-size:13px;font-weight:600;color:var(--bleu);background:white;">
+          <option value="Na+1">Na⁺ (+1)</option>
+          <option value="K+1">K⁺ (+1)</option>
+          <option value="Ca+2">Ca²⁺ (+2)</option>
+          <option value="Mg+2">Mg²⁺ (+2)</option>
+          <option value="Al+3">Al³⁺ (+3)</option>
+        </select>
+        <div class="ctrl-section">Anion (ion −)</div>
+        <select id="sel-anion" onchange="updateCompound()" style="width:100%;padding:7px;border:2px solid var(--vert);border-radius:6px;font-size:13px;font-weight:600;color:var(--vert);background:white;">
+          <option value="Cl-1">Cl⁻ (−1)</option>
+          <option value="F-1">F⁻ (−1)</option>
+          <option value="O-2">O²⁻ (−2)</option>
+          <option value="S-2">S²⁻ (−2)</option>
+        </select>
+        <div class="result-box" id="compound-result">
+          <strong>Composé formé</strong>
+          <div class="result-row"><span class="result-label">Cation</span><span class="result-val" id="cr-cat">Na⁺</span></div>
+          <div class="result-row"><span class="result-label">Anion</span><span class="result-val" id="cr-an">Cl⁻</span></div>
+          <div class="result-row"><span class="result-label">Nb cations</span><span class="result-val" id="cr-ncat">1</span></div>
+          <div class="result-row"><span class="result-label">Nb anions</span><span class="result-val" id="cr-nan">1</span></div>
+          <div class="result-row"><span class="result-label">Formule</span><span class="result-val accent" id="cr-formule">NaCl</span></div>
+          <div class="result-row"><span class="result-label">Vérif. charge</span><span class="result-val" id="cr-verif">+1 + (−1) = 0 ✅</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Sélectionne Na⁺ et Cl⁻. Quelle est la formule du composé ? Comment les charges se compensent-elles ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Sélectionne Ca²⁺ et Cl⁻. Combien d'ions Cl⁻ faut-il pour un ion Ca²⁺ ? Quelle est la formule du composé ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Sélectionne Al³⁺ et O²⁻. Combien d'ions de chaque faut-il ? Justifie par le calcul. Donne la formule.</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Explique avec tes mots ce que signifie « électroneutralité ». Pourquoi les composés ioniques respectent-ils toujours ce principe ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(1)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 5 — Lewis des atomes ══ -->
+  <div class="tab-content" id="tab-1">
+    <div class="situation-header">
+      <div class="situation-num">5</div>
+      <div>
+        <h2>Schéma de Lewis des atomes</h2>
+        <p>Place les électrons de valence un par un autour de l'atome en cliquant sur les 4 côtés (haut, bas, gauche, droite). Deux électrons côte à côte forment un doublet non-liant.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c4" width="340" height="300"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Choisir un atome</div>
+        <select class="lewis-select" id="lewis-atom-sel" onchange="onLewisAtomChange()">
+          <option value="H">H (Z=1, 1 élec. val.)</option>
+          <option value="C">C (Z=6, 4 élec. val.)</option>
+          <option value="N">N (Z=7, 5 élec. val.)</option>
+          <option value="O">O (Z=8, 6 élec. val.)</option>
+          <option value="F">F (Z=9, 7 élec. val.)</option>
+          <option value="Cl">Cl (Z=17, 7 élec. val.)</option>
+          <option value="Na">Na (Z=11, 1 élec. val.)</option>
+          <option value="S">S (Z=16, 6 élec. val.)</option>
+        </select>
+        <div class="ctrl-section">Placer les électrons</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0;">
+          <div></div>
+          <button class="lewis-btn" id="btn-haut"   onclick="placeElec('haut')"  style="padding:10px 4px;">▲ Haut</button>
+          <div></div>
+          <button class="lewis-btn" id="btn-gauche" onclick="placeElec('gauche')" style="padding:10px 4px;">◄ G</button>
+          <button class="lewis-btn" id="btn-reset-lewis" onclick="resetLewisAtom()" style="padding:10px 4px;border-color:#888;color:#888;">↺</button>
+          <button class="lewis-btn" id="btn-droite" onclick="placeElec('droite')" style="padding:10px 4px;">D ►</button>
+          <div></div>
+          <button class="lewis-btn" id="btn-bas"    onclick="placeElec('bas')"   style="padding:10px 4px;">▼ Bas</button>
+          <div></div>
+        </div>
+        <div class="result-box" id="lewis-atom-info">
+          <strong id="la-titre">Atome : H</strong>
+          <div class="result-row"><span class="result-label">Élec. de valence</span><span class="result-val accent" id="la-total">1</span></div>
+          <div class="result-row"><span class="result-label">Placés</span><span class="result-val" id="la-places">0</span></div>
+          <div class="result-row"><span class="result-label">Restants</span><span class="result-val accent" id="la-restants">1</span></div>
+          <div class="result-row"><span class="result-label">Doublets nl</span><span class="result-val" id="la-doublets">0</span></div>
+          <div class="result-row"><span class="result-label">État</span><span class="result-val" id="la-etat">En cours…</span></div>
+        </div>
+        <div class="piege-box"><strong>⚠️ Règle de remplissage</strong><br>On place d'abord 1 électron sur chaque côté (4 max), puis on complète à 2 par côté en formant des doublets.</div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Sélectionne O (\(Z=8\), 6 électrons de valence). Place-les un par un. Combien obtiens-tu de doublets non-liants ? Combien de cases vides (électrons célibataires) ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Sélectionne N (\(Z=7\), 5 électrons de valence). Combien de cases vides reste-t-il quand tous les électrons sont placés ? Que signifient ces cases pour la formation d'une molécule ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Sélectionne C (\(Z=6\), 4 électrons de valence). Utilise l'outil pour placer ses électrons. Décris son schéma de Lewis : combien de côtés ont 1 électron célibataire ? Combien de doublets non-liants ? Combien de liaisons pourra-t-il former ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Compare les schémas de Lewis de F et de Cl. Ont-ils le même nombre d'électrons de valence ? Le même schéma ? Pourquoi appartiennent-ils à la même famille ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(0)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(2)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 6 — Lewis des molécules ══ -->
+  <div class="tab-content" id="tab-2">
+    <div class="situation-header">
+      <div class="situation-num">6</div>
+      <div>
+        <h2>Schémas de Lewis des molécules</h2>
+        <p>Choisis une molécule, puis affiche les doublets liants et non-liants pour observer le schéma de Lewis.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c5" width="400" height="300"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Molécule</div>
+        <select class="lewis-select" id="lewis-mol" onchange="onLewisChange()">
+          <option value="H2">H₂</option>
+          <option value="Cl2">Cl₂</option>
+          <option value="H2O">H₂O</option>
+          <option value="NH3">NH₃</option>
+          <option value="CH4">CH₄</option>
+          <option value="CO2">CO₂</option>
+        </select>
+        <div class="ctrl-section">Afficher</div>
+        <div class="lewis-btns">
+          <button class="lewis-btn" id="btn-liants"    onclick="toggleLewis('liants',this)">Doublets liants</button>
+          <button class="lewis-btn" id="btn-nonliants" onclick="toggleLewis('nonliants',this)">Doublets non-liants</button>
+        </div>
+        <div class="result-box" id="lewis-info">
+          <strong>Molécule sélectionnée</strong>
+          <div class="result-row"><span class="result-label">Formule</span><span class="result-val" id="li-form">H₂</span></div>
+          <div class="result-row"><span class="result-label">Liaison(s)</span><span class="result-val" id="li-liais">1 liaison simple</span></div>
+          <div class="result-row"><span class="result-label">Dnl (total)</span><span class="result-val" id="li-dnl">0</span></div>
+          <div class="result-row"><span class="result-label">Règle respectée ?</span><span class="result-val accent" id="li-regle">duet ✅</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Sélectionne H₂O. Combien de liaisons O–H y a-t-il ? Combien de doublets non-liants sur l'oxygène ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Sélectionne CH₄. Combien de liaisons C–H y a-t-il ? Le carbone respecte-t-il la règle de l'octet ? Justifie.</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Sélectionne CO₂. Quel type de liaison relie C et O ? Combien de doublets non-liants y a-t-il au total ?</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Pour H₂O, vérifie que chaque atome respecte la règle du duet (H) ou de l'octet (O). Compte les électrons autour de chaque atome.</p>
+        <textarea placeholder=""></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(1)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(3)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 7 — Bilan / Synthèse ══ -->
+  <div class="tab-content" id="tab-3">
+    <div class="situation-header">
+      <div class="situation-num">7</div>
+      <div>
+        <h2>Bilan — Synthèse du chapitre</h2>
+        <p>Complète le tableau récapitulatif et le texte à trous pour vérifier que tu maîtrises les notions essentielles.</p>
+      </div>
+    </div>
+
+    <!-- Tableau récapitulatif -->
+    <div style="margin-bottom:16px;">
+      <div class="q-title" style="margin-top:0;">📊 Tableau récapitulatif</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <tr style="background:var(--bleu);color:white;text-align:center;">
+            <th style="padding:6px 8px;border:1px solid #888;">Atome</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Config. orbitales</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Élec. de valence</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Ion formé</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Règle respectée</th>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Na</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="octet / duet"></td>
+          </tr>
+          <tr style="background:#fafafa;">
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Cl</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="octet / duet"></td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">O</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="octet / duet"></td>
+          </tr>
+          <tr style="background:#fafafa;">
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Mg</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="octet / duet"></td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Al</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="octet / duet"></td>
+          </tr>
+          <tr style="background:#fafafa;">
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Ca</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="octet / duet"></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Texte à trous -->
+    <div style="background:#F8F8FF;border:2px solid var(--bleu2);border-radius:8px;padding:14px 16px;margin-bottom:14px;">
+      <div class="q-title" style="margin-top:0;border-top:none;padding-top:0;">✏️ Texte à trous — Complète avec les mots suivants</div>
+      <div style="background:var(--bleu3);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">gaz noble</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">configuration électronique</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">électrons de valence</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">octet</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">duet</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">ion</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">composé ionique</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">doublet liant</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">électroneutralité</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">couche externe</span>
+      </div>
+      <div style="font-size:13px;line-height:2.2;">
+        <p>La <input type="text" id="trou1" style="width:180px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="……………………………"> d'un atome décrit la répartition de ses électrons sur les couches. Les électrons de la dernière couche, appelés <input type="text" id="trou2" style="width:160px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………………">, déterminent ses propriétés chimiques.</p>
+        <p style="margin-top:6px;">Pour être stable, un atome cherche à avoir sa <input type="text" id="trou3" style="width:130px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………"> complète, comme un <input type="text" id="trou4" style="width:110px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………">. Cette règle s'appelle la règle du <input type="text" id="trou5" style="width:80px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………"> (8 électrons) ou du <input type="text" id="trou6" style="width:70px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………"> (2 électrons).</p>
+        <p style="margin-top:6px;">Un atome peut perdre ou gagner des électrons pour former un <input type="text" id="trou7" style="width:60px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………">. Dans un <input type="text" id="trou8" style="width:140px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………………">, la somme des charges est nulle : c'est le principe d'<input type="text" id="trou9" style="width:150px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………………">.</p>
+        <p style="margin-top:6px;">Dans une molécule, les atomes partagent des électrons par des <input type="text" id="trou10" style="width:130px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………">s (traits dans le schéma de Lewis).</p>
+      </div>
+    </div>
+
+    <div class="questions">
+      <div class="q-title">📋 Questions de bilan</div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q1.</b> Sans outil, donne la configuration électronique orbitale de S (\(Z=16\)), l'ion qu'il forme, et justifie à l'aide de la règle de l'octet.</p>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q2.</b> Donne la formule du composé ionique formé entre Al³⁺ et O²⁻. Vérifie l'électroneutralité par le calcul.</p>
+        <textarea placeholder=""></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(2)">← Précédente</button>
+    </div>
+  </div>
+
+</div><!-- fin tabs-wrapper -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  DONNÉES
+// ═══════════════════════════════════════════════════════════════
+
+const COMPOUND_DATA = {
+  cat:{
+    'Na+1':{sym:'Na⁺', ch:1},
+    'K+1': {sym:'K⁺',  ch:1},
+    'Ca+2':{sym:'Ca²⁺',ch:2},
+    'Mg+2':{sym:'Mg²⁺',ch:2},
+    'Al+3':{sym:'Al³⁺',ch:3},
+  },
+  an:{
+    'Cl-1':{sym:'Cl⁻', ch:-1, base:'Cl'},
+    'F-1': {sym:'F⁻',  ch:-1, base:'F'},
+    'O-2': {sym:'O²⁻', ch:-2, base:'O'},
+    'S-2': {sym:'S²⁻', ch:-2, base:'S'},
+  }
+};
+
+const LEWIS_DATA = {
+  H2:   {form:'H₂',   liaisons:'1 liaison simple', dnl:0, regle:'duet ✅',
+         desc:'Deux atomes H partagent 1 paire d\'électrons.'},
+  Cl2:  {form:'Cl₂',  liaisons:'1 liaison simple', dnl:6, regle:'octet ✅',
+         desc:'Chaque Cl a 3 doublets non-liants + 1 liaison partagée.'},
+  H2O:  {form:'H₂O',  liaisons:'2 liaisons simples O–H', dnl:2, regle:'octet (O) + duet (H) ✅',
+         desc:'O au centre : 2 liaisons + 2 doublets non-liants.'},
+  NH3:  {form:'NH₃',  liaisons:'3 liaisons simples N–H', dnl:1, regle:'octet (N) + duet (H) ✅',
+         desc:'N au centre : 3 liaisons + 1 doublet non-liant.'},
+  CH4:  {form:'CH₄',  liaisons:'4 liaisons simples C–H', dnl:0, regle:'octet (C) + duet (H) ✅',
+         desc:'C au centre : 4 liaisons, pas de doublets non-liants.'},
+  CO2:  {form:'CO₂',  liaisons:'2 liaisons doubles C=O', dnl:4, regle:'octet ✅',
+         desc:'C au centre : 2 doubles liaisons. Chaque O a 2 doublets non-liants.'},
+};
+
+const LEWIS_ATOM_DATA = {
+  H:  {val:1,  label:'H (Z=1)'},
+  C:  {val:4,  label:'C (Z=6)'},
+  N:  {val:5,  label:'N (Z=7)'},
+  O:  {val:6,  label:'O (Z=8)'},
+  F:  {val:7,  label:'F (Z=9)'},
+  Cl: {val:7,  label:'Cl (Z=17)'},
+  Na: {val:1,  label:'Na (Z=11)'},
+  S:  {val:6,  label:'S (Z=16)'},
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILITAIRES CANVAS
+// ═══════════════════════════════════════════════════════════════
+
+function drawArrow(ctx,x1,y1,x2,y2,color,lw){
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+  if(len<4)return;
+  const ux=dx/len,uy=dy/len,h=Math.min(10,len*.35);
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lw||2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.fillStyle=color;
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*(ux-.4*uy),y2-h*(uy+.4*ux));
+  ctx.lineTo(x2-h*(ux+.4*uy),y2-h*(uy-.4*ux));
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 4 — Électroneutralité
+// ═══════════════════════════════════════════════════════════════
+
+function updateCompound(){
+  const catKey=document.getElementById('sel-cation').value;
+  const anKey=document.getElementById('sel-anion').value;
+  const cat=COMPOUND_DATA.cat[catKey];
+  const an=COMPOUND_DATA.an[anKey];
+  const chCat=cat.ch, chAn=Math.abs(an.ch);
+  function pgcd(a,b){return b===0?a:pgcd(b,a%b);}
+  const g=pgcd(chCat,chAn);
+  const nCat=chAn/g, nAn=chCat/g;
+  const catBase=catKey.split('+')[0];
+  const anBase=an.base;
+  const formule=(nCat>1?nCat:'')+catBase+(nAn>1?nAn:'')+anBase;
+  const total=nCat*chCat + nAn*(an.ch);
+  const verifStr=nCat+'×(+'+chCat+')+'+nAn+'×('+an.ch+') = '+total+(total===0?' ✅':' ❌');
+  document.getElementById('cr-cat').textContent=cat.sym;
+  document.getElementById('cr-an').textContent=an.sym;
+  document.getElementById('cr-ncat').textContent=nCat;
+  document.getElementById('cr-nan').textContent=nAn;
+  document.getElementById('cr-formule').textContent=formule;
+  document.getElementById('cr-verif').textContent=verifStr;
+  drawCompound(nCat,nAn,cat,an);
+}
+
+function drawCompound(nCat,nAn,cat,an){
+  const can=document.getElementById('c3');
+  const ctx=can.getContext('2d');
+  ctx.clearRect(0,0,can.width,can.height);
+  ctx.fillStyle='#FAFFF8';ctx.fillRect(0,0,can.width,can.height);
+  const W=can.width, H=can.height;
+  const R=22;
+  const total=nCat+nAn;
+  const cy=H/2;
+  function drawIonCircle(x,y,isCat,ionData){
+    const color=isCat?'#C00000':'#1E6B2E';
+    const bg=isCat?'#FDECEA':'#EAF7EE';
+    ctx.beginPath();ctx.arc(x,y,R,0,2*Math.PI);
+    ctx.fillStyle=bg;ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(ionData.sym.replace(/[⁺⁻²]/g,'').replace('−',''),x,y);
+    const chStr=isCat
+      ? (cat.ch===1?'⁺':cat.ch===2?'²⁺':'³⁺')
+      : (Math.abs(an.ch)===1?'⁻':Math.abs(an.ch)===2?'²⁻':'³⁻');
+    const cx2=x+R-2, cy2=y-R+2;
+    ctx.beginPath();ctx.arc(cx2,cy2,9,0,2*Math.PI);
+    ctx.fillStyle='white';ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(chStr,cx2,cy2);
+    ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  }
+  const leftW=W*0.44;
+  const minSpacing=R*2+16;
+  const spacing=Math.max(Math.min((leftW-R*2)/Math.max(total,1), 70), minSpacing);
+  const totalW=spacing*(total-1);
+  const startX=(leftW-totalW)/2;
+  ctx.fillStyle='#888';ctx.font='11px Arial';ctx.textAlign='center';
+  ctx.fillText('Ions séparés',leftW/2,18);
+  for(let i=0;i<total;i++){
+    const isCat=i<nCat;
+    const ionData=isCat?cat:an;
+    const x=startX+i*spacing;
+    drawIonCircle(x,cy,isCat,ionData);
+    if(i<total-1){
+      ctx.fillStyle='#888';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('+',x+spacing/2,cy);
+      ctx.textBaseline='alphabetic';
+    }
+  }
+  const arrowX1=leftW+10, arrowX2=W*0.56-10;
+  const arrowMid=(arrowX1+arrowX2)/2;
+  ctx.fillStyle='#555';ctx.font='bold 11px Arial';ctx.textAlign='center';
+  ctx.fillText('association',arrowMid,cy-14);
+  drawArrow(ctx,arrowX1,cy,arrowX2,cy,'#555',2.5);
+  ctx.textAlign='left';
+  const rightStart=W*0.56;
+  const rightW=W-rightStart;
+  const catBase=Object.keys(COMPOUND_DATA.cat).find(k=>COMPOUND_DATA.cat[k]===cat).split('+')[0];
+  const formule=(nCat>1?nCat:'')+catBase+(nAn>1?nAn:'')+an.base;
+  ctx.fillStyle='#888';ctx.font='11px Arial';ctx.textAlign='center';
+  ctx.fillText('Composé ionique',rightStart+rightW/2,18);
+  const ions=[];
+  let iC=0,iA=0;
+  while(iC<nCat||iA<nAn){
+    if(iC<nCat){ions.push({isCat:true});iC++;}
+    if(iA<nAn){ions.push({isCat:false});iA++;}
+  }
+  const nIons=ions.length;
+  const rNet=R*0.85;
+  let positions=[];
+  if(nIons<=4){
+    const totW=nIons*(2*rNet+18)-18;
+    const sx=rightStart+(rightW-totW)/2+rNet;
+    for(let k=0;k<nIons;k++) positions.push({x:sx+k*(2*rNet+18),y:cy});
+  } else {
+    const perRow=Math.ceil(nIons/2);
+    const totW=perRow*(2*rNet+14)-14;
+    const sx=rightStart+(rightW-totW)/2+rNet;
+    for(let k=0;k<nIons;k++){
+      const row=Math.floor(k/perRow);
+      const col=k%perRow;
+      positions.push({x:sx+col*(2*rNet+14),y:cy+(row===0?-rNet-8:rNet+8)});
+    }
+  }
+  ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#AAA';ctx.lineWidth=1.5;
+  for(let a=0;a<positions.length;a++){
+    for(let b=a+1;b<positions.length;b++){
+      const dx=positions[b].x-positions[a].x;
+      const dy=positions[b].y-positions[a].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<2*rNet+18){
+        ctx.beginPath();ctx.moveTo(positions[a].x,positions[a].y);
+        ctx.lineTo(positions[b].x,positions[b].y);ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+  for(let k=0;k<nIons;k++){
+    const {x,y}=positions[k];
+    const isCat=ions[k].isCat;
+    const ionData=isCat?cat:an;
+    const color=isCat?'#C00000':'#1E6B2E';
+    const bg=isCat?'#FDECEA':'#EAF7EE';
+    ctx.beginPath();ctx.arc(x,y,rNet,0,2*Math.PI);
+    ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(ionData.sym.replace(/[⁺⁻²]/g,'').replace('−',''),x,y);
+    const chStr=isCat
+      ?(cat.ch===1?'⁺':cat.ch===2?'²⁺':'³⁺')
+      :(Math.abs(an.ch)===1?'⁻':Math.abs(an.ch)===2?'²⁻':'³⁻');
+    const qx=x+rNet-1,qy=y-rNet+1;
+    ctx.beginPath();ctx.arc(qx,qy,8,0,2*Math.PI);
+    ctx.fillStyle='white';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(chStr,qx,qy);
+  }
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  ctx.fillStyle='#1F4E79';ctx.font='bold 16px Arial';ctx.textAlign='center';
+  ctx.fillText(formule,rightStart+rightW/2,H-28);
+  ctx.fillStyle='#1E6B2E';ctx.font='12px Arial';
+  ctx.fillText('somme des charges = 0 ✅',rightStart+rightW/2,H-12);
+  ctx.textAlign='left';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 6 — Lewis des molécules
+// ═══════════════════════════════════════════════════════════════
+
+let lewisState={mol:'H2', showLiants:false, showNonLiants:false};
+
+function onLewisChange(){
+  lewisState.mol=document.getElementById('lewis-mol').value;
+  lewisState.showLiants=false;lewisState.showNonLiants=false;
+  document.getElementById('btn-liants').classList.remove('active');
+  document.getElementById('btn-nonliants').classList.remove('active');
+  updateLewisInfo();
+  drawLewis();
+}
+
+function toggleLewis(type,btn){
+  if(type==='liants')lewisState.showLiants=!lewisState.showLiants;
+  else lewisState.showNonLiants=!lewisState.showNonLiants;
+  btn.classList.toggle('active');
+  drawLewis();
+}
+
+function updateLewisInfo(){
+  const d=LEWIS_DATA[lewisState.mol];
+  document.getElementById('li-form').textContent=d.form;
+  document.getElementById('li-liais').textContent=d.liaisons;
+  document.getElementById('li-dnl').textContent=d.dnl+' doublet'+(d.dnl!==1?'s':'');
+  document.getElementById('li-regle').textContent=d.regle;
+}
+
+const C_LIANT='#C00000', C_NLIANT='#1E6B2E', C_ATOME='#1F4E79';
+const C_ATOM_BG='#D6E4F0';
+
+function drawLewis(){
+  const can=document.getElementById('c5');
+  const ctx=can.getContext('2d');
+  ctx.clearRect(0,0,can.width,can.height);
+  ctx.fillStyle='#FAFBFF';ctx.fillRect(0,0,can.width,can.height);
+  const mol=lewisState.mol;
+  const cx=can.width/2, cy=can.height/2;
+  const R=22;
+  function drawAtom(x,y,sym,col){
+    col=col||C_ATOME;
+    ctx.beginPath();ctx.arc(x,y,R,0,2*Math.PI);
+    ctx.fillStyle=C_ATOM_BG;ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=col;ctx.font='bold 15px Arial';ctx.textAlign='center';
+    ctx.fillText(sym,x,y+5);ctx.textAlign='left';
+  }
+  function drawBond(x1,y1,x2,y2,n){
+    if(!lewisState.showLiants)return;
+    const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+    const ux=dx/len,uy=dy/len;
+    const nx=-uy,ny=ux;
+    const offsets=n===1?[0]:n===2?[-4,4]:[-6,0,6];
+    offsets.forEach(o=>{
+      ctx.beginPath();
+      ctx.moveTo(x1+R*ux+nx*o,y1+R*uy+ny*o);
+      ctx.lineTo(x2-R*ux+nx*o,y2-R*uy+ny*o);
+      ctx.strokeStyle=C_LIANT;ctx.lineWidth=3;ctx.stroke();
+    });
+  }
+  function drawLonePair(x,y,angle){
+    if(!lewisState.showNonLiants)return;
+    const traitLen=18;
+    const bx=x+Math.cos(angle)*(R+11),by=y+Math.sin(angle)*(R+11);
+    const px=Math.cos(angle+Math.PI/2), py=Math.sin(angle+Math.PI/2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(bx-px*traitLen/2, by-py*traitLen/2);
+    ctx.lineTo(bx+px*traitLen/2, by+py*traitLen/2);
+    ctx.strokeStyle=C_NLIANT;ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+    ctx.restore();
+  }
+  if(mol==='H2'){
+    const x1=cx-55,x2=cx+55;
+    drawBond(x1,cy,x2,cy,1);
+    drawAtom(x1,cy,'H');drawAtom(x2,cy,'H');
+  }
+  else if(mol==='Cl2'){
+    const x1=cx-70,x2=cx+70;
+    drawBond(x1,cy,x2,cy,1);
+    const angles=[-Math.PI/2,Math.PI/2,Math.PI];
+    angles.forEach(a=>drawLonePair(x1,cy,a));
+    const angles2=[-Math.PI/2,Math.PI/2,0];
+    angles2.forEach(a=>drawLonePair(x2,cy,a));
+    drawAtom(x1,cy,'Cl');drawAtom(x2,cy,'Cl');
+  }
+  else if(mol==='H2O'){
+    const ox=cx,oy=cy,d=80;
+    const x1=ox-d*Math.cos(Math.PI/6), y1=oy+d*Math.sin(Math.PI/6);
+    const x2=ox+d*Math.cos(Math.PI/6), y2=oy+d*Math.sin(Math.PI/6);
+    drawBond(ox,oy,x1,y1,1);drawBond(ox,oy,x2,y2,1);
+    drawLonePair(ox,oy,-Math.PI/2-0.3);
+    drawLonePair(ox,oy,-Math.PI/2+0.3);
+    drawAtom(ox,oy,'O');drawAtom(x1,y1,'H');drawAtom(x2,y2,'H');
+  }
+  else if(mol==='NH3'){
+    const nx=cx,ny=cy,d=82;
+    const angles=[-Math.PI/2+0.9,-Math.PI/2-0.9,Math.PI];
+    const hx=angles.map(a=>nx+d*Math.cos(a));
+    const hy=angles.map(a=>ny+d*Math.sin(a));
+    for(let i=0;i<3;i++) drawBond(nx,ny,hx[i],hy[i],1);
+    drawLonePair(nx,ny,-Math.PI/2);
+    drawAtom(nx,ny,'N');
+    for(let i=0;i<3;i++) drawAtom(hx[i],hy[i],'H');
+  }
+  else if(mol==='CH4'){
+    const cx0=cx,cy0=cy,d=80;
+    const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+    dirs.forEach(([dx,dy])=>{
+      drawBond(cx0,cy0,cx0+dx*d,cy0+dy*d,1);
+    });
+    drawAtom(cx0,cy0,'C');
+    dirs.forEach(([dx,dy])=>drawAtom(cx0+dx*d,cy0+dy*d,'H'));
+  }
+  else if(mol==='CO2'){
+    const ox=cx,oy=cy,d=90;
+    const x1=ox-d,x2=ox+d;
+    drawBond(ox,oy,x1,oy,2);drawBond(ox,oy,x2,oy,2);
+    drawLonePair(x1,oy,-Math.PI/2);drawLonePair(x1,oy,Math.PI/2);
+    drawLonePair(x2,oy,-Math.PI/2);drawLonePair(x2,oy,Math.PI/2);
+    drawAtom(ox,oy,'C');drawAtom(x1,oy,'O');drawAtom(x2,oy,'O');
+  }
+  if(lewisState.showLiants){
+    ctx.fillStyle=C_LIANT;ctx.beginPath();ctx.rect(16,can.height-28,22,4);ctx.fill();
+    ctx.fillStyle=C_LIANT;ctx.font='12px Arial';ctx.fillText('= doublet liant',42,can.height-22);
+  }
+  if(lewisState.showNonLiants){
+    ctx.save();ctx.beginPath();ctx.moveTo(12,can.height-50);ctx.lineTo(32,can.height-50);
+    ctx.strokeStyle=C_NLIANT;ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();ctx.restore();
+    ctx.fillStyle=C_NLIANT;ctx.font='12px Arial';ctx.fillText('= doublet non-liant',42,can.height-44);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 5 — Lewis des atomes (interactif)
+// ═══════════════════════════════════════════════════════════════
+
+let lewisAtomState = {sym:'H', sides:[0,0,0,0]};
+
+function onLewisAtomChange(){
+  const sym=document.getElementById('lewis-atom-sel').value;
+  lewisAtomState={sym,sides:[0,0,0,0]};
+  updateLewisAtomPanel();
+  drawLewisAtom();
+}
+
+function placeElec(dir){
+  const d=LEWIS_ATOM_DATA[lewisAtomState.sym];
+  const sides=lewisAtomState.sides;
+  const placed=sides.reduce((a,b)=>a+b,0);
+  if(placed>=d.val){
+    showLewisMsg('✅ Tous les électrons sont déjà placés !','#1E6B2E');
+    return;
+  }
+  const idx={'haut':0,'droite':1,'bas':2,'gauche':3}[dir];
+  if(sides[idx]>=2){
+    showLewisMsg('❌ Ce côté est déjà complet (2 électrons max).','#C00000');
+    return;
+  }
+  if(sides[idx]===1){
+    const autresCoteVides=sides.filter((n,i)=>i!==idx && n===0).length;
+    const restants=d.val-placed;
+    if(autresCoteVides>0 && restants>autresCoteVides){
+      showLewisMsg('⚠️ Place d\'abord 1 électron sur chaque côté vide avant de doubler !','#E67E22');
+      return;
+    }
+  }
+  lewisAtomState.sides[idx]++;
+  showLewisMsg('','');
+  updateLewisAtomPanel();
+  drawLewisAtom();
+}
+
+function showLewisMsg(msg,color){
+  let el=document.getElementById('lewis-msg');
+  if(!el){
+    el=document.createElement('div');
+    el.id='lewis-msg';
+    el.style.cssText='font-size:12px;font-weight:700;padding:5px 8px;border-radius:4px;margin-top:4px;min-height:24px;transition:opacity .3s;';
+    document.getElementById('la-etat').closest('.result-box').appendChild(el);
+  }
+  el.textContent=msg;
+  el.style.color=color;
+  el.style.background=color?color+'18':'transparent';
+}
+
+function resetLewisAtom(){
+  lewisAtomState.sides=[0,0,0,0];
+  showLewisMsg('','');
+  updateLewisAtomPanel();
+  drawLewisAtom();
+}
+
+function updateLewisAtomPanel(){
+  const d=LEWIS_ATOM_DATA[lewisAtomState.sym];
+  const placed=lewisAtomState.sides.reduce((a,b)=>a+b,0);
+  const restants=d.val-placed;
+  const doublets=lewisAtomState.sides.filter(n=>n===2).length;
+  const complet=placed===d.val;
+  document.getElementById('la-titre').textContent='Atome : '+lewisAtomState.sym;
+  document.getElementById('la-total').textContent=d.val;
+  document.getElementById('la-places').textContent=placed;
+  document.getElementById('la-restants').textContent=restants;
+  document.getElementById('la-doublets').textContent=doublets;
+  document.getElementById('la-etat').textContent=complet?'✅ Complet !':'En cours… ('+restants+' restant'+(restants>1?'s':'')+')';
+  ['haut','bas','gauche','droite'].forEach(dir=>{
+    const idx={'haut':0,'droite':1,'bas':2,'gauche':3}[dir];
+    const btn=document.getElementById('btn-'+dir);
+    if(btn) btn.style.opacity=(complet||lewisAtomState.sides[idx]>=2)?'0.4':'1';
+  });
+}
+
+function drawLewisAtom(){
+  const can=document.getElementById('c4');
+  if(!can) return;
+  const ctx=can.getContext('2d');
+  ctx.clearRect(0,0,can.width,can.height);
+  ctx.fillStyle='#FAFBFF';ctx.fillRect(0,0,can.width,can.height);
+  const cx=can.width/2, cy=can.height/2;
+  const sym=lewisAtomState.sym;
+  const sides=lewisAtomState.sides;
+  const d=LEWIS_ATOM_DATA[sym];
+  const half=28;
+  ctx.strokeStyle='#1F4E79';ctx.lineWidth=2;
+  ctx.strokeRect(cx-half,cy-half,half*2,half*2);
+  ctx.fillStyle='#EEF4FF';ctx.fillRect(cx-half+1,cy-half+1,half*2-2,half*2-2);
+  ctx.fillStyle='#1F4E79';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(sym,cx,cy);
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  const gap=8;
+  const dist=half+18;
+  const sidePos=[
+    {mx:cx,    my:cy-dist, px:1,  py:0},
+    {mx:cx+dist,my:cy,    px:0,  py:1},
+    {mx:cx,    my:cy+dist, px:1,  py:0},
+    {mx:cx-dist,my:cy,    px:0,  py:1},
+  ];
+  sides.forEach((n,i)=>{
+    if(n===0) return;
+    const {mx,my,px,py}=sidePos[i];
+    const isDoublet=n===2;
+    if(isDoublet){
+      const traitLen=20;
+      ctx.save();
+      ctx.strokeStyle='#1F4E79';ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(mx - px*traitLen/2, my - py*traitLen/2);
+      ctx.lineTo(mx + px*traitLen/2, my + py*traitLen/2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.beginPath();ctx.arc(mx,my,5.5,0,2*Math.PI);
+      ctx.fillStyle='#2E75B6';ctx.fill();
+      ctx.strokeStyle='white';ctx.lineWidth=1.2;ctx.stroke();
+    }
+  });
+  const placed=sides.reduce((a,b)=>a+b,0);
+  const restants=d.val-placed;
+  ctx.fillStyle=restants>0?'#C00000':'#1E6B2E';
+  ctx.font='bold 13px Arial';ctx.textAlign='center';
+  ctx.fillText(restants>0?restants+' électron'+(restants>1?'s':'')+' à placer':'✅ Schéma complet',cx,can.height-16);
+  ctx.textAlign='left';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  NAVIGATION ET GLOBAUX
+// ═══════════════════════════════════════════════════════════════
+
+const DRAW_FNS=[()=>updateCompound(), drawLewisAtom, drawLewis, ()=>{}];
+
+function showTab(idx){
+  document.querySelectorAll('.tab-content').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  if(DRAW_FNS[idx]) DRAW_FNS[idx]();
+}
+
+let toolboxOpen=true;
+function toggleToolbox(){
+  toolboxOpen=!toolboxOpen;
+  document.getElementById('toolbox-body').classList.toggle('collapsed',!toolboxOpen);
+  document.getElementById('toolbox-arrow').textContent=toolboxOpen?'▼':'▶';
+}
+
+const SAVE_KEY='tp_c4b_stabilite';
+function sauvegarder(){
+  const data={};
+  document.querySelectorAll('textarea').forEach((el,i)=>data['ta_'+i]=el.value);
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>data['ev_'+i]=el.value);
+  document.querySelectorAll('#tab-3 input[type=text]').forEach((el,i)=>data['bi_'+i]=el.value);
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  const s=document.getElementById('save-status');
+  s.textContent='✅ Sauvegardé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  setTimeout(()=>s.textContent='',4000);
+}
+function charger(){
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw){alert('Aucune sauvegarde trouvée.');return;}
+  const data=JSON.parse(raw);
+  document.querySelectorAll('textarea').forEach((el,i)=>{if(data['ta_'+i]!==undefined)el.value=data['ta_'+i];});
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>{if(data['ev_'+i]!==undefined)el.value=data['ev_'+i];});
+  document.querySelectorAll('#tab-3 input[type=text]').forEach((el,i)=>{if(data['bi_'+i]!==undefined)el.value=data['bi_'+i];});
+  const s=document.getElementById('save-status');
+  s.textContent='📂 Réponses chargées.';setTimeout(()=>s.textContent='',4000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+
+window.onload=()=>{
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{
+      delimiters:[
+        {left:'\\(',right:'\\)',display:false},
+        {left:'\\[',right:'\\]',display:true}
+      ],throwOnError:false
+    });
+  }
+  updateCompound();
+  updateLewisAtomPanel();
+  drawLewisAtom();
+  updateLewisInfo();
+  drawLewis();
+};
+</script>
+</body>
+</html>
